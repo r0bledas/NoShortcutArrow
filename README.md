@@ -4,12 +4,13 @@ A lightweight, zero-dependency Windows 10/11 utility that cleanly removes deskto
 
 ## Quick Start
 
-### Option 1: Double-click launcher
+### Option 1: Double-click launchers
 1. Download or clone this repository.
 2. Double-click **`Run-NoShortcutArrow.bat`** and pick an option from the menu (it automatically prompts for Administrator privileges when needed):
    - **`[1]`** Remove shortcut arrows & fix black squares
-   - **`[2]`** Restore default Windows shortcut arrows
+   - **`[2]`** Undo / Restore default Windows shortcut arrows
    - **`[3]`** Run the DPI-aware diagnostic check
+3. To undo directly in one click, double-click **`Undo-NoShortcutArrow.bat`**.
 
 ### Option 2: PowerShell CLI
 Run from an **Administrator PowerShell** window:
@@ -18,17 +19,36 @@ Run from an **Administrator PowerShell** window:
 # Remove shortcut arrows (prevents black squares across all resolutions & DPI scales)
 .\NoShortcutArrow.ps1 -Apply
 
+# Undo / Restore default Windows shortcut arrows
+.\NoShortcutArrow.ps1 -Undo
+
 # Read-only diagnostic (checks all 5 live System Image Lists at your real DPI)
 .\NoShortcutArrow.ps1 -Check
-
-# Restore default Windows shortcut arrows
-.\NoShortcutArrow.ps1 -Restore
 ```
 
-### Option 3: One-liner (Administrator PowerShell)
+### Option 3: One-liners (Administrator PowerShell)
+
+**Interactive menu:**
 ```powershell
 irm https://raw.githubusercontent.com/r0bledas/NoShortcutArrow/main/NoShortcutArrow.ps1 | iex
 ```
+
+**Apply directly:**
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/r0bledas/NoShortcutArrow/main/NoShortcutArrow.ps1))) -Apply
+```
+
+**Undo / Restore default shortcut arrows directly:**
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/r0bledas/NoShortcutArrow/main/NoShortcutArrow.ps1))) -Undo
+```
+
+## Undo / Restore Defaults
+
+Running **`Undo-NoShortcutArrow.bat`** or `.\NoShortcutArrow.ps1 -Undo` (alias `-Restore`) completely reverts all changes:
+- Removes the `Shell Icons\29` registry override (and deletes the `Shell Icons` key if empty).
+- Deletes `C:\Windows\Blank.ico`.
+- Clears `IconCache.db` and `iconcache_*.db` and restarts `explorer.exe` so Windows restores the original shortcut arrows immediately.
 
 ---
 

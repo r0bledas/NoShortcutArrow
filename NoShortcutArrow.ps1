@@ -18,7 +18,7 @@
     Installs C:\Windows\Blank.ico, updates Shell Icons\29, clears the icon cache, restarts Explorer, and verifies.
 
 .PARAMETER Restore
-    Restores the default Windows shortcut arrow overlay, removes C:\Windows\Blank.ico, clears the icon cache, and restarts Explorer.
+    Restores the default Windows shortcut arrow overlay, removes C:\Windows\Blank.ico, clears the icon cache, and restarts Explorer. Alias: -Undo.
 
 .PARAMETER Check
     Read-only diagnostic: inspects the registry, Blank.ico, and all 5 live System Image Lists with Per-Monitor DPI Awareness v2.
@@ -31,6 +31,8 @@
 .EXAMPLE
     .\NoShortcutArrow.ps1 -Check
 .EXAMPLE
+    .\NoShortcutArrow.ps1 -Undo
+.EXAMPLE
     .\NoShortcutArrow.ps1 -Restore
 #>
 [CmdletBinding(DefaultParameterSetName = 'Interactive')]
@@ -39,6 +41,7 @@ param(
     [switch]$Apply,
 
     [Parameter(ParameterSetName = 'Restore')]
+    [Alias('Undo')]
     [switch]$Restore,
 
     [Parameter(ParameterSetName = 'Check')]
@@ -330,17 +333,24 @@ function Invoke-Apply {
 }
 
 function Invoke-Restore {
-    Assert-Admin '-Restore'
+    Assert-Admin '-Undo'
     Write-Host "Restoring default Windows shortcut arrows..." -ForegroundColor Cyan
-    if (Test-Path $RegPath) {
-        $props = Get-ItemProperty -Path $RegPath -ErrorAction SilentlyContinue
-        if ($props.PSObject.Properties.Name -contains '29') {
-            Remove-ItemProperty -Path $RegPath -Name '29' -ErrorAction SilentlyContinue
-        }
-        # Clean up empty Shell Icons key if no values remain
-        $remaining = (Get-Item $RegPath).GetValueNames()
-        if ($remaining.Count -eq 0) {
-            Remove-Item -Path $RegPath -Force -ErrorAction SilentlyContinue
+    $allRegPaths = @(
+        $RegPath,
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons',
+        'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
+    )
+    foreach ($rp in $allRegPaths) {
+        if (Test-Path $rp) {
+            $props = Get-ItemProperty -Path $rp -ErrorAction SilentlyContinue
+            if ($props.PSObject.Properties.Name -contains '29') {
+                Remove-ItemProperty -Path $rp -Name '29' -ErrorAction SilentlyContinue
+            }
+            # Clean up empty Shell Icons key if no values remain
+            $remaining = (Get-Item $rp).GetValueNames()
+            if ($remaining.Count -eq 0) {
+                Remove-Item -Path $rp -Force -ErrorAction SilentlyContinue
+            }
         }
     }
 
@@ -365,7 +375,7 @@ if ($Apply) {
     Write-Host "  NoShortcutArrow (Windows 10/11 Utility) " -ForegroundColor Cyan
     Write-Host "==========================================" -ForegroundColor Cyan
     Write-Host "  [1] Remove shortcut arrows (fix black squares)"
-    Write-Host "  [2] Restore default Windows shortcut arrows"
+    Write-Host "  [2] Undo / Restore default Windows shortcut arrows"
     Write-Host "  [3] Check current status (DPI-aware diagnostic)"
     Write-Host "  [Q] Quit"
     Write-Host ""
